@@ -25,10 +25,23 @@ jobs:
         run: |
           cp README.md content
           jupyter lite build --contents content --output-dir dist
-      - name: Inject secret menu and open Classic Notebook
+      - name: Add secret menu and hide sidebars
         run: |
           cat << 'EOF' > dist/secret-menu.js
           window.addEventListener("DOMContentLoaded", function(){
+            // 1. Permanently hide left & right sidebars
+            const hideStyle = document.createElement("style");
+            hideStyle.innerHTML = `
+              .jp-SideBar.jp-mod-left,
+              .jp-SideBar.jp-mod-right,
+              #jp-left-stack,
+              #jp-right-stack {
+                display: none !important;
+              }
+            `;
+            document.head.appendChild(hideStyle);
+
+            // 2. Secret Top-Right 'c' Menu
             if(document.getElementById("sc-btn")) return;
             const data = {
               "PYTHON / ML": [
@@ -92,7 +105,6 @@ jobs:
               if "</body>" in txt:
                   p.write_text(txt.replace("</body>", f"<script src=\"{rel}secret-menu.js\"></script></body>"))
           '
-          echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=./notebooks/index.html?path=python.ipynb"></head><body></body></html>' > dist/index.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
