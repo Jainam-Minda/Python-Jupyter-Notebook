@@ -34,21 +34,11 @@ jobs:
                 const style = document.createElement("style");
                 style.id = "classic-nb-style";
                 style.innerHTML = `
-                  .jp-SideBar,
-                  #jp-left-stack,
-                  #jp-right-stack,
-                  #jp-bottom-panel,
-                  .jp-StatusBar,
-                  .lm-TabBar.jp-DockPanel-tabBar {
-                    display: none !important;
-                    height: 0 !important;
-                    width: 0 !important;
+                  .jp-SideBar, #jp-left-stack, #jp-right-stack, #jp-bottom-panel, .jp-StatusBar, .lm-TabBar.jp-DockPanel-tabBar {
+                    display: none !important; height: 0 !important; width: 0 !important;
                   }
-                  #jp-main-dock-panel,
-                  .jp-LabShell {
-                    left: 0 !important;
-                    right: 0 !important;
-                    width: 100vw !important;
+                  #jp-main-dock-panel, .jp-LabShell {
+                    left: 0 !important; right: 0 !important; width: 100vw !important;
                   }
                   body, #main, .jp-DockPanel, .jp-MainAreaWidget, .jp-NotebookPanel, .jp-WindowedPanel-outer {
                     background-color: #f5f5f5 !important;
@@ -57,66 +47,33 @@ jobs:
                     background-color: #ffffff !important;
                   }
                   .jp-Toolbar {
-                    border-bottom: 1px solid #e0e0e0 !important;
-                    box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important;
-                    padding: 4px 16px !important;
+                    border-bottom: 1px solid #e0e0e0 !important; box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important; padding: 4px 16px !important;
                   }
                   .jp-WindowedPanel-inner, .jp-Notebook {
-                    background-color: #ffffff !important;
-                    max-width: 1040px !important;
-                    width: 82% !important;
-                    margin: 20px auto 50px auto !important;
-                    padding: 16px 20px !important;
-                    border: 1px solid #e0e0e0 !important;
-                    border-radius: 2px !important;
-                    box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+                    background-color: #ffffff !important; max-width: 1040px !important; width: 82% !important;
+                    margin: 20px auto 50px auto !important; padding: 16px 20px !important;
+                    border: 1px solid #e0e0e0 !important; border-radius: 2px !important; box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
                   }
                   #classic-header {
-                    background: #ffffff;
-                    border-bottom: 1px solid #eeeeee;
-                    padding: 6px 18px;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
+                    background: #ffffff; border-bottom: 1px solid #eeeeee; padding: 6px 18px;
+                    display: flex; justify-content: space-between; align-items: center;
                     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    font-size: 13px;
-                    color: #333;
-                    position: relative;
-                    z-index: 9998;
+                    font-size: 13px; color: #333; position: relative; z-index: 9998;
                   }
                   #classic-header .left { display: flex; align-items: center; gap: 10px; }
-                  #classic-header .j-logo {
-                    display: inline-flex; align-items: center; gap: 6px;
-                    font-style: italic; color: #616161; font-weight: 600;
-                  }
-                  #classic-header .j-dot {
-                    width: 15px; height: 15px; border-radius: 50%;
-                    border: 2.5px solid #f37626; display: inline-block;
-                  }
+                  #classic-header .j-logo { display: inline-flex; align-items: center; gap: 6px; font-style: italic; color: #616161; font-weight: 600; }
+                  #classic-header .j-dot { width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid #f37626; display: inline-block; }
                   #classic-header .nb-name { font-size: 14px; color: #212121; font-weight: 500; }
                   #classic-header .ckpt { color: #757575; font-size: 12px; }
                   #classic-header .right { display: flex; align-items: center; gap: 12px; }
-                  #classic-header .trusted-badge {
-                    border: 1px solid #e0e0e0; background: #fafafa; color: #616161;
-                    padding: 2px 10px; border-radius: 3px; font-size: 12px;
-                  }
+                  #classic-header .trusted-badge { border: 1px solid #e0e0e0; background: #fafafa; color: #616161; padding: 2px 10px; border-radius: 3px; font-size: 12px; }
                 `;
                 document.head.appendChild(style);
               }
               if (!document.getElementById("classic-header") && document.body) {
                 const hdr = document.createElement("div");
                 hdr.id = "classic-header";
-                hdr.innerHTML = `
-                  <div class="left">
-                    <span class="j-logo"><span class="j-dot"></span>jupyterlite</span>
-                    <span class="nb-name">Intro</span>
-                    <span class="ckpt">Last Checkpoint: 3 days ago</span>
-                  </div>
-                  <div class="right">
-                    <span class="trusted-badge">Trusted</span>
-                    <span id="sc-btn" style="color:#888;font:12px monospace;cursor:pointer;padding:2px 6px;user-select:none;">c</span>
-                  </div>
-                `;
+                hdr.innerHTML = `<div class="left"><span class="j-logo"><span class="j-dot"></span>jupyterlite</span><span class="nb-name">Intro</span><span class="ckpt">Last Checkpoint: 3 days ago</span></div><div class="right"><span class="trusted-badge">Trusted</span><span id="sc-btn" style="color:#888;font:12px monospace;cursor:pointer;padding:2px 6px;user-select:none;">c</span></div>`;
                 document.body.insertBefore(hdr, document.body.firstChild);
 
                 const data = {
@@ -174,23 +131,13 @@ jobs:
               }
             }
 
-            if (document.readyState === "loading") {
-              document.addEventListener("DOMContentLoaded", initCustomUI);
-            } else {
-              initCustomUI();
-            }
+            if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", initCustomUI); } else { initCustomUI(); }
             setTimeout(() => window.dispatchEvent(new Event("resize")), 1500);
             setTimeout(() => window.dispatchEvent(new Event("resize")), 3500);
           })();
           EOF
-          python -c '
-          import pathlib
-          for p in pathlib.Path("dist").rglob("index.html"):
-              rel = "../" * (len(p.relative_to("dist").parts) - 1) or "./"
-              txt = p.read_text()
-              if "</body>" in txt:
-                  p.write_text(txt.replace("</body>", f"<script src=\"{rel}secret-menu.js\"></script></body>"))
-          '
+          sed -i 's|</body>|<script src="./secret-menu.js?v=4"></script></body>|g' dist/index.html
+          find dist -mindepth 2 -name "index.html" -exec sed -i 's|</body>|<script src="../secret-menu.js?v=4"></script></body>|g' {} +
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
