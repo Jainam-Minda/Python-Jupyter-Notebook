@@ -25,10 +25,10 @@ jobs:
         run: |
           cp README.md content
           jupyter lite build --contents content --output-dir dist
-      - name: Inject secret menu and open Notebooks by default
+      - name: Add secret menu script
         run: |
           cat << 'EOF' > dist/secret-menu.js
-          (function(){
+          window.addEventListener("DOMContentLoaded", function(){
             if(document.getElementById("sc-btn")) return;
             const data = {
               "PYTHON / ML": [
@@ -82,15 +82,16 @@ jobs:
             };
             document.body.appendChild(btn);
             document.body.appendChild(box);
-          })();
+          });
           EOF
-          sed -i 's|</body>|<script src="./secret-menu.js"></script></body>|g' dist/index.html
-          find dist -mindepth 2 -name "index.html" -exec sed -i 's|</body>|<script src="../secret-menu.js"></script></body>|g' {} +
-          if [ -f "dist/notebooks/index.html" ]; then
-            echo '<meta http-equiv="refresh" content="0; url=./notebooks/index.html">' > dist/index.html
-          elif [ -f "dist/tree/index.html" ]; then
-            echo '<meta http-equiv="refresh" content="0; url=./tree/index.html">' > dist/index.html
-          fi
+          python -c '
+          import pathlib
+          for p in pathlib.Path("dist").rglob("index.html"):
+              rel = "../" * (len(p.relative_to("dist").parts) - 1) or "./"
+              txt = p.read_text()
+              if "</body>" in txt:
+                  p.write_text(txt.replace("</body>", f"<script src=\"{rel}secret-menu.js\"></script></body>"))
+          '
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
