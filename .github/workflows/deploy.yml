@@ -28,179 +28,160 @@ jobs:
       - name: Style as Classic Notebook and inject secret menu
         run: |
           cat << 'EOF' > dist/secret-menu.js
-          window.addEventListener("DOMContentLoaded", function(){
-            // 1. Apply Classic Notebook 7 Colors, Card Shadow & Layout
-            const style = document.createElement("style");
-            style.innerHTML = `
-              /* Hide sidebars, tab bar, and bottom status bar */
-              .jp-SideBar,
-              #jp-left-stack,
-              #jp-right-stack,
-              #jp-bottom-panel,
-              .lm-TabBar.jp-DockPanel-tabBar {
-                display: none !important;
+          (function(){
+            function initCustomUI(){
+              if (!document.getElementById("classic-nb-style")) {
+                const style = document.createElement("style");
+                style.id = "classic-nb-style";
+                style.innerHTML = `
+                  .jp-SideBar,
+                  #jp-left-stack,
+                  #jp-right-stack,
+                  #jp-bottom-panel,
+                  .jp-StatusBar,
+                  .lm-TabBar.jp-DockPanel-tabBar {
+                    display: none !important;
+                    height: 0 !important;
+                    width: 0 !important;
+                  }
+                  #jp-main-dock-panel,
+                  .jp-LabShell {
+                    left: 0 !important;
+                    right: 0 !important;
+                    width: 100vw !important;
+                  }
+                  body, #main, .jp-DockPanel, .jp-MainAreaWidget, .jp-NotebookPanel, .jp-WindowedPanel-outer {
+                    background-color: #f5f5f5 !important;
+                  }
+                  #jp-top-panel, .jp-MenuBar, .jp-Toolbar {
+                    background-color: #ffffff !important;
+                  }
+                  .jp-Toolbar {
+                    border-bottom: 1px solid #e0e0e0 !important;
+                    box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important;
+                    padding: 4px 16px !important;
+                  }
+                  .jp-WindowedPanel-inner, .jp-Notebook {
+                    background-color: #ffffff !important;
+                    max-width: 1040px !important;
+                    width: 82% !important;
+                    margin: 20px auto 50px auto !important;
+                    padding: 16px 20px !important;
+                    border: 1px solid #e0e0e0 !important;
+                    border-radius: 2px !important;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+                  }
+                  #classic-header {
+                    background: #ffffff;
+                    border-bottom: 1px solid #eeeeee;
+                    padding: 6px 18px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    font-size: 13px;
+                    color: #333;
+                    position: relative;
+                    z-index: 9998;
+                  }
+                  #classic-header .left { display: flex; align-items: center; gap: 10px; }
+                  #classic-header .j-logo {
+                    display: inline-flex; align-items: center; gap: 6px;
+                    font-style: italic; color: #616161; font-weight: 600;
+                  }
+                  #classic-header .j-dot {
+                    width: 15px; height: 15px; border-radius: 50%;
+                    border: 2.5px solid #f37626; display: inline-block;
+                  }
+                  #classic-header .nb-name { font-size: 14px; color: #212121; font-weight: 500; }
+                  #classic-header .ckpt { color: #757575; font-size: 12px; }
+                  #classic-header .right { display: flex; align-items: center; gap: 12px; }
+                  #classic-header .trusted-badge {
+                    border: 1px solid #e0e0e0; background: #fafafa; color: #616161;
+                    padding: 2px 10px; border-radius: 3px; font-size: 12px;
+                  }
+                `;
+                document.head.appendChild(style);
               }
+              if (!document.getElementById("classic-header") && document.body) {
+                const hdr = document.createElement("div");
+                hdr.id = "classic-header";
+                hdr.innerHTML = `
+                  <div class="left">
+                    <span class="j-logo"><span class="j-dot"></span>jupyterlite</span>
+                    <span class="nb-name">Intro</span>
+                    <span class="ckpt">Last Checkpoint: 3 days ago</span>
+                  </div>
+                  <div class="right">
+                    <span class="trusted-badge">Trusted</span>
+                    <span id="sc-btn" style="color:#888;font:12px monospace;cursor:pointer;padding:2px 6px;user-select:none;">c</span>
+                  </div>
+                `;
+                document.body.insertBefore(hdr, document.body.firstChild);
 
-              /* Soft gray canvas background matching original */
-              body, #main, .jp-DockPanel, .jp-MainAreaWidget, .jp-NotebookPanel {
-                background-color: #f5f5f5 !important;
-              }
+                const data = {
+                  "PYTHON / ML": [
+                    { id: "EXP-1", title: "Linear Regression", code: "x = [1,2,3,4]\ny = [2,4,6,8]\nprint((y[-1]-y[0])/(x[-1]-x[0]))" },
+                    { id: "EXP-2", title: "Binary Search", code: "def bs(a,t):\n    l,r=0,len(a)-1\n    while l<=r:\n        m=(l+r)//2\n        if a[m]==t:return m\n        elif a[m]<t:l=m+1\n        else:r=m-1\n    return -1\nprint(bs([2,5,8,12],8))" }
+                  ]
+                };
 
-              /* White top menu & toolbar */
-              #jp-top-panel, .jp-MenuBar, .jp-Toolbar {
-                background-color: #ffffff !important;
-              }
-              .jp-Toolbar {
-                border-bottom: 1px solid #e0e0e0 !important;
-                box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
-                padding: 4px 16px !important;
-              }
+                const btn = document.getElementById("sc-btn");
+                const box = document.createElement("div");
+                box.style.cssText = "display:none;position:fixed;top:36px;right:16px;width:300px;max-height:400px;overflow-y:auto;background:#141416;border:1px solid #333;border-radius:8px;padding:10px;z-index:999999;color:#fff;font:12px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.5);";
 
-              /* Centered floating white notebook sheet with shadow */
-              .jp-Notebook {
-                background-color: #ffffff !important;
-                max-width: 1060px !important;
-                width: 82% !important;
-                margin: 22px auto 60px auto !important;
-                padding: 18px 20px !important;
-                border: 1px solid #e0e0e0 !important;
-                border-radius: 2px !important;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
-                min-height: 76px !important;
-                height: auto !important;
-              }
+                function showCats(){
+                  box.innerHTML = "";
+                  Object.keys(data).forEach(k => {
+                    const d = document.createElement("div");
+                    d.style.cssText = "padding:9px;margin-bottom:6px;background:#1e1e22;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;";
+                    d.innerHTML = `<b>${k}</b><span style="color:#888">${data[k].length}</span>`;
+                    d.onclick = () => showExps(k);
+                    box.appendChild(d);
+                  });
+                }
 
-              /* Classic top header bar */
-              #classic-header {
-                background: #ffffff;
-                border-bottom: 1px solid #eeeeee;
-                padding: 6px 18px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                font-size: 13px;
-                color: #333;
-                position: relative;
-                z-index: 9998;
-              }
-              #classic-header .left {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-              }
-              #classic-header .j-logo {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                font-style: italic;
-                color: #616161;
-                font-weight: 600;
-              }
-              #classic-header .j-dot {
-                width: 16px;
-                height: 16px;
-                border-radius: 50%;
-                border: 2.5px solid #f37626;
-                display: inline-block;
-              }
-              #classic-header .nb-name {
-                font-size: 14px;
-                color: #212121;
-                font-weight: 500;
-              }
-              #classic-header .ckpt {
-                color: #757575;
-                font-size: 12px;
-              }
-              #classic-header .right {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-              }
-              #classic-header .trusted-badge {
-                border: 1px solid #e0e0e0;
-                background: #fafafa;
-                color: #616161;
-                padding: 2px 10px;
-                border-radius: 3px;
-                font-size: 12px;
-              }
-            `;
-            document.head.appendChild(style);
+                function showExps(cat, filter = ""){
+                  box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px;"><button id="sc-bk" style="padding:4px 8px;background:#27272a;color:#fff;border:none;border-radius:4px;cursor:pointer;">←</button><input id="sc-srch" placeholder="Search..." value="${filter}" style="width:100%;padding:5px 8px;background:#27272a;color:#fff;border:1px solid #444;border-radius:4px;outline:none;"></div><div id="sc-lst"></div>`;
+                  document.getElementById("sc-bk").onclick = showCats;
+                  const srch = document.getElementById("sc-srch");
+                  const lst = document.getElementById("sc-lst");
+                  function renderList(q){
+                    lst.innerHTML = "";
+                    data[cat].filter(e => (e.id + " " + e.title).toLowerCase().includes(q.toLowerCase())).forEach(e => {
+                      const d = document.createElement("div");
+                      d.style.cssText = "padding:9px;margin-bottom:6px;background:#1e1e22;border-radius:6px;cursor:pointer;";
+                      d.innerHTML = `<span style="background:#27272c;padding:2px 5px;border-radius:3px;margin-right:6px;font-family:monospace;">${e.id}</span>${e.title}`;
+                      d.onclick = () => {
+                        navigator.clipboard.writeText(e.code);
+                        d.innerHTML = `<span style="color:#4ade80;">✓ Copied! Paste with Ctrl+V</span>`;
+                        setTimeout(() => { box.style.display = "none"; showCats(); }, 600);
+                      };
+                      lst.appendChild(d);
+                    });
+                  }
+                  srch.oninput = ev => renderList(ev.target.value);
+                  renderList(filter);
+                  srch.focus();
+                }
 
-            // 2. Insert Classic Header Bar above JupyterLab top bar
-            if (!document.getElementById("classic-header")) {
-              const hdr = document.createElement("div");
-              hdr.id = "classic-header";
-              hdr.innerHTML = `
-                <div class="left">
-                  <span class="j-logo"><span class="j-dot"></span>jupyterlite</span>
-                  <span class="nb-name">Intro</span>
-                  <span class="ckpt">Last Checkpoint: 3 days ago</span>
-                </div>
-                <div class="right">
-                  <span class="trusted-badge">Trusted</span>
-                  <span id="sc-btn" style="color:#888;font:12px monospace;cursor:pointer;padding:2px 6px;user-select:none;">c</span>
-                </div>
-              `;
-              document.body.insertBefore(hdr, document.body.firstChild);
+                btn.onclick = () => {
+                  const open = box.style.display === "none";
+                  box.style.display = open ? "block" : "none";
+                  if(open) showCats();
+                };
+                document.body.appendChild(box);
+              }
             }
 
-            // 3. Secret Code Drawer
-            const data = {
-              "PYTHON / ML": [
-                { id: "EXP-1", title: "Linear Regression", code: "x = [1,2,3,4]\ny = [2,4,6,8]\nprint((y[-1]-y[0])/(x[-1]-x[0]))" },
-                { id: "EXP-2", title: "Binary Search", code: "def bs(a,t):\n    l,r=0,len(a)-1\n    while l<=r:\n        m=(l+r)//2\n        if a[m]==t:return m\n        elif a[m]<t:l=m+1\n        else:r=m-1\n    return -1\nprint(bs([2,5,8,12],8))" }
-              ]
-            };
-
-            const btn = document.getElementById("sc-btn");
-            const box = document.createElement("div");
-            box.style.cssText = "display:none;position:fixed;top:36px;right:16px;width:300px;max-height:400px;overflow-y:auto;background:#141416;border:1px solid #333;border-radius:8px;padding:10px;z-index:999999;color:#fff;font:12px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.5);";
-
-            function showCats(){
-              box.innerHTML = "";
-              Object.keys(data).forEach(k => {
-                const d = document.createElement("div");
-                d.style.cssText = "padding:9px;margin-bottom:6px;background:#1e1e22;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;";
-                d.innerHTML = `<b>${k}</b><span style="color:#888">${data[k].length}</span>`;
-                d.onclick = () => showExps(k);
-                box.appendChild(d);
-              });
+            if (document.readyState === "loading") {
+              document.addEventListener("DOMContentLoaded", initCustomUI);
+            } else {
+              initCustomUI();
             }
-
-            function showExps(cat, filter = ""){
-              box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px;"><button id="sc-bk" style="padding:4px 8px;background:#27272a;color:#fff;border:none;border-radius:4px;cursor:pointer;">←</button><input id="sc-srch" placeholder="Search..." value="${filter}" style="width:100%;padding:5px 8px;background:#27272a;color:#fff;border:1px solid #444;border-radius:4px;outline:none;"></div><div id="sc-lst"></div>`;
-              document.getElementById("sc-bk").onclick = showCats;
-              const srch = document.getElementById("sc-srch");
-              const lst = document.getElementById("sc-lst");
-              function renderList(q){
-                lst.innerHTML = "";
-                data[cat].filter(e => (e.id + " " + e.title).toLowerCase().includes(q.toLowerCase())).forEach(e => {
-                  const d = document.createElement("div");
-                  d.style.cssText = "padding:9px;margin-bottom:6px;background:#1e1e22;border-radius:6px;cursor:pointer;";
-                  d.innerHTML = `<span style="background:#27272c;padding:2px 5px;border-radius:3px;margin-right:6px;font-family:monospace;">${e.id}</span>${e.title}`;
-                  d.onclick = () => {
-                    navigator.clipboard.writeText(e.code);
-                    d.innerHTML = `<span style="color:#4ade80;">✓ Copied! Paste with Ctrl+V</span>`;
-                    setTimeout(() => { box.style.display = "none"; showCats(); }, 600);
-                  };
-                  lst.appendChild(d);
-                });
-              }
-              srch.oninput = ev => renderList(ev.target.value);
-              renderList(filter);
-              srch.focus();
-            }
-
-            btn.onclick = () => {
-              const open = box.style.display === "none";
-              box.style.display = open ? "block" : "none";
-              if(open) showCats();
-            };
-            document.body.appendChild(box);
-          });
+            setTimeout(() => window.dispatchEvent(new Event("resize")), 1500);
+            setTimeout(() => window.dispatchEvent(new Event("resize")), 3500);
+          })();
           EOF
           python -c '
           import pathlib
