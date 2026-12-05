@@ -24,8 +24,8 @@ jobs:
       - name: Build the JupyterLite site
         run: |
           cp README.md content
-          jupyter lite build --contents content --apps notebooks --output-dir dist
-      - name: Inject secret menu
+          jupyter lite build --contents content --output-dir dist
+      - name: Inject secret menu and open Notebooks by default
         run: |
           cat << 'EOF' > dist/secret-menu.js
           (function(){
@@ -84,8 +84,8 @@ jobs:
             document.body.appendChild(box);
           })();
           EOF
-          sed -i 's|</body>|<script src="./secret-menu.js"></script></body>|g' dist/index.html
-          find dist -mindepth 2 -name "index.html" -exec sed -i 's|</body>|<script src="../secret-menu.js"></script></body>|g' {} +
+          find dist -name "index.html" -exec sed -i 's|</body>|<script src="../secret-menu.js"></script></body>|g' {} +
+          echo '<meta http-equiv="refresh" content="0; url=./notebooks/index.html">' > dist/index.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
